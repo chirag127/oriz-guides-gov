@@ -12,26 +12,24 @@ The Government, law and NRI life hub, served at `oriz.in/blog/gov/`. Read `okf/i
 
 ## Stack
 
-- Next.js 16.5.1 App Router, `output: 'export'`, `trailingSlash: true`, `basePath: '/blog/gov'`.
-- The build runs through webpack (`next build --webpack`), then `scripts/postbuild.ts`, Pagefind and the file-count check.
-- MDX compiled at build time with `@mdx-js/mdx` (`lib/mdx.ts`). No MDX runtime ships to the browser.
-- Shell from `@chirag127/layout` (oriz-kit): non-sticky header with oriz.in sections and the settings gear,
-  left sidebar with this hub's categories and subcategories. Right sidebar: on-page TOC (`fumadocs-core/toc`).
-- SEO from `@chirag127/seo`, consent and analytics from `@chirag127/consent`, ads from `@chirag127/ads`.
-  The kit packages are vendored tarballs in `vendor/` (`file:` dependencies).
+- Astro 7 (static output, `trailingSlash: always`, `base: /blog/gov`, `outDir: out`). Built with npm (`--legacy-peer-deps`); pnpm skips optional binaries on Windows.
+- The build is `astro build` then the file-count check. Pagefind is not wired up in the Astro port; search is the shell command palette.
+- Posts are an Astro content collection (`src/content.config.ts`, glob loader, id = frontmatter slug). Remark plugins in `astro.config.mjs`: mermaid fences, internal links, glossary. No MDX runtime ships to the browser.
+- Look copied from oriz-finance: `@chirag127/oriz-shell` Header, Footer and Breadcrumbs, `@chirag127/oriz-design` tokens, 18px text, full width, left sidebar (topics and on-page contents), auto-fit rounded card grid. Linked with `file:../oriz-kit/packages/*`.
+- JSON-LD from `src/lib/jsonld.ts`. Env switches are `PUBLIC_*` (see `src/lib/site.ts`).
 - Hosted as an assets-only Cloudflare Worker (`wrangler.jsonc`, `assets.base_path` `/blog/gov`). No main script.
 
 ## Commands
 
 | Job | Command | Healthy output (tail) |
 | --- | --- | --- |
-| Type-check | `pnpm typecheck` | no output, exit 0 |
-| Lint | `pnpm lint` | `Checked N files ... No fixes applied.` |
-| Unit tests | `pnpm test` | `Tests  N passed` |
-| Build | `pnpm build` | `File count OK: N files in out/ (limit 19000).` |
-| JS budget | `pnpm check:budget` | `Budget OK (limit 300 KB gzip per page, N pages)` |
-| Local preview | `pnpm preview` | serves `out/` at `http://127.0.0.1:4322/blog/gov/` |
-| Deploy | `pnpm deploy` | workers.dev URL only |
+| Type-check | `npm run typecheck` | no output, exit 0 |
+| Lint | `npm run lint` | `Checked N files ... No fixes applied.` |
+| Unit tests | `npm run test` | `Tests  N passed` |
+| Build | `npm run build` | `File count OK: N files in out/ (limit 19000).` |
+| JS budget | `npm run check:budget` | `Budget OK (limit 300 KB gzip per page, N pages)` |
+| Local preview | `npm run preview` | serves `out/` at `http://127.0.0.1:4322/blog/gov/` |
+| Deploy | `npm run deploy` | workers.dev URL only |
 
 ## Rules
 

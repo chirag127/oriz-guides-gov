@@ -1,0 +1,15 @@
+---
+import { Chart as ChartIsland } from './ChartIsland.tsx';
+
+interface Props {
+  type?: string;
+  title: string;
+  xKey: string;
+  series: readonly { key: string; label: string }[];
+  data: readonly Record<string, string | number>[];
+  source?: string;
+}
+const props = Astro.props;
+---
+
+<ChartIsland client:visible={{ rootMargin: '300px' }} {...props} />

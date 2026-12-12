@@ -1,0 +1,144 @@
+---
+import { getEntry } from 'astro:content';
+import Listing from '../components/Listing.astro';
+import PostView from '../components/PostView.astro';
+import HubLayout from '../layouts/HubLayout.astro';
+import { extractFaqs } from '../lib/faq';
+import { articleLd, breadcrumbLd, faqLd } from '../lib/jsonld';
+import {
+  activeTaxonomy,
+  categoryTitle,
+  getAllPosts,
+  paginate,
+  postsInCategory,
+  postsInSubcategory,
+  subcategoryTitle,
+} from '../lib/posts';
+import { allRoutes, resolveRoute } from '../lib/routes';
+import { SITE, withBase } from '../lib/site';
+import { categoryHref, postHref, subcategoryHref } from '../lib/taxonomy';
+
+export function getStaticPaths() {
+  return allRoutes().map((path) => ({ params: { path: path.join('/') } }));
+}
+
+const route = resolveRoute((Astro.params.path ?? '').split('/'));
+if (!route) throw new Error(`No route for ${Astro.params.path}`);
+
+const hub = { label: 'Blog', href: 'https://oriz.in/blog/' };
+const gov = { label: 'Gov & Law', href: withBase('/') };
+const here = withBase(Astro.url.pathname.replace(withBase('/'), '/'));
+
+let title = '';
+let description = '';
+let crumbs: { label: string; href: string }[] = [];
+let toc: { id: string; label: string; depth?: number }[] = [];
+let jsonLd: Record<string, unknown>[] = [];
+let category = '';
+let sub = '';
+let list: ReturnType<typeof paginate<(typeof route extends { kind: 'post' } ? never : ReturnType<typeof getAllPosts>[number])>> | null = null;
+let pageHref: (n: number) => string = () => '/';
+let heading: string | undefined;
+let listTitle = '';
+let listDescription = '';
+let subs: { sub: { slug: string; title: string }; count: number }[] = [];
+let postEntry: Awaited<ReturnType<typeof getEntry>> | undefined;
+
+if (route.kind === 'post') {
+  const { post } = route;
+  title = `${post.title} | ${SITE.name}`;
+  description = post.description;
+  category = post.category;
+  sub = post.subcategory;
+  crumbs = [
+    hub,
+    gov,
+    { label: categoryTitle(post.category), href: withBase(categoryHref(post.category)) },
+    { label: subcategoryTitle(post.category, post.subcategory), href: withBase(subcategoryHref(post.category, post.subcategory)) },
+    { label: post.title, href: withBase(postHref(post.slug)) },
+  ];
+  postEntry = await getEntry('posts', post.slug);
+  if (!postEntry) throw new Error(`No content entry for ${post.slug}`);
+  const { render } = await import('astro:content');
+  const { headings } = await render(postEntry);
+  toc = [
+    { id: 'tldr', label: 'In short' },
+    ...headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ id: h.slug, label: h.text, depth: h.depth })),
+    { id: 'sources', label: 'Sources' },
+  ];
+  const faqs = extractFaqs(post.body);
+  jsonLd = [articleLd(post), breadcrumbLd(crumbs)];
+  if (faqs.length > 0) jsonLd.push(faqLd(faqs));
+} else if (route.kind === 'hub') {
+  const slice = paginate(getAllPosts(), route.page);
+  list = slice;
+  title = `${SITE.hubTitle}: page ${route.page} | ${SITE.name}`;
+  description = SITE.tagline;
+  listTitle = `${SITE.hubTitle}: page ${route.page}`;
+  listDescription = SITE.tagline;
+  heading = 'Latest guides';
+  pageHref = (n) => (n === 1 ? '/' : `/page/${n}/`);
+  crumbs = [hub, gov, { label: `Page ${route.page}`, href: here }];
+  jsonLd = [breadcrumbLd(crumbs)];
+} else if (route.kind === 'category') {
+  const slice = paginate(postsInCategory(route.category.slug), route.page);
+  list = slice;
+  category = route.category.slug;
+  const name = route.page > 1 ? `${route.category.title}: page ${route.page}` : route.category.title;
+  title = `${name} | ${SITE.name}`;
+  listTitle = name;
+  listDescription = route.category.description;
+  description = route.category.description;
+  pageHref = (n) => categoryHref(route.category.slug, n);
+  subs = activeTaxonomy().find((item) => item.category.slug === route.category.slug)?.subcategories ?? [];
+  crumbs = [hub, gov, { label: route.category.title, href: here }];
+  jsonLd = [breadcrumbLd(crumbs)];
+} else {
+  const slice = paginate(postsInSubcategory(route.category.slug, route.sub.slug), route.page);
+  list = slice;
+  category = route.category.slug;
+  sub = route.sub.slug;
+  const name = route.page > 1 ? `${route.sub.title}: page ${route.page}` : route.sub.title;
+  title = `${name} | ${SITE.name}`;
+  listTitle = name;
+  listDescription = `Guides on ${route.sub.title.toLowerCase()} in the ${route.category.title.toLowerCase()} section.`;
+  description = listDescription;
+  pageHref = (n) => subcategoryHref(route.category.slug, route.sub.slug, n);
+  crumbs = [
+    hub,
+    gov,
+    { label: route.category.title, href: withBase(categoryHref(route.category.slug)) },
+    { label: route.sub.title, href: here },
+  ];
+  jsonLd = [breadcrumbLd(crumbs)];
+}
+---
+
+<HubLayout title={title} description={description} jsonLd={jsonLd} toc={toc} category={category} sub={sub} noindex={route.kind !== 'post' && 'page' in route && route.page > 1}>
+  {route.kind === 'post' && postEntry ? (
+    <PostView post={route.post} entry={postEntry} crumbs={crumbs} />
+  ) : list ? (
+    <Listing
+      title={listTitle}
+      description={listDescription}
+      crumbs={crumbs}
+      posts={list.items}
+      page={list.page}
+      totalPages={list.totalPages}
+      pageHref={pageHref}
+      heading={heading}
+    >
+      {subs.length > 0 && (
+        <ul slot="before" class="mt-6 flex flex-wrap gap-2" aria-label="Subtopics">
+          {subs.map(({ sub: s, count }) => (
+            <li>
+              <a href={withBase(subcategoryHref(category, s.slug))} class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-base transition-colors hover:bg-muted">
+                {s.title} <span class="text-muted-foreground">({count})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Listing>
+  ) : null}
+</HubLayout>

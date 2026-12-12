@@ -1,0 +1,21 @@
+---
+import HubLayout from '../layouts/HubLayout.astro';
+import { activeTaxonomy } from '../lib/posts';
+import { withBase } from '../lib/site';
+import { categoryHref } from '../lib/taxonomy';
+---
+
+<HubLayout
+  title="Page not found | Oriz Gov & Law"
+  description="This page does not exist. Pick a topic from the government, law and NRI life guides instead."
+  noindex
+>
+  <h1 class="text-3xl font-bold sm:text-4xl">Page not found</h1>
+  <p class="mt-2 text-lg text-muted-foreground">This page does not exist. Try one of these topics:</p>
+  <ul class="mt-6 grid gap-2">
+    <li><a class="font-medium hover:underline" href={withBase('/')}>All gov and law guides</a></li>
+    {activeTaxonomy().map(({ category }) => (
+      <li><a class="font-medium hover:underline" href={withBase(categoryHref(category.slug))}>{category.title}</a></li>
+    ))}
+  </ul>
+</HubLayout>

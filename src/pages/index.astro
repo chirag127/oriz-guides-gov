@@ -1,0 +1,66 @@
+---
+import Listing from '../components/Listing.astro';
+import HubLayout from '../layouts/HubLayout.astro';
+import { activeTaxonomy, getAllPosts, paginate } from '../lib/posts';
+import { ORIGIN, SITE, withBase } from '../lib/site';
+import { categoryHref } from '../lib/taxonomy';
+
+const slice = paginate(getAllPosts(), 1);
+const taxonomy = activeTaxonomy();
+const pillars = getAllPosts().filter((post) => post.type === 'pillar');
+const crumbs = [
+  { label: 'Blog', href: 'https://oriz.in/blog/' },
+  { label: 'Gov & Law', href: withBase('/') },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: `${ORIGIN}${withBase('/')}`,
+    description: SITE.tagline,
+  },
+];
+const toc = [
+  { id: 'topics', label: 'Topics' },
+  { id: 'pillars', label: 'Pillar guides' },
+];
+---
+
+<HubLayout title={`${SITE.name}: ${SITE.tagline}`} description={SITE.tagline} jsonLd={jsonLd} toc={toc}>
+  <Listing
+    title={SITE.hubTitle}
+    description="Plain, sourced guides to Indian government services and the law: identity documents, schemes, RTI and grievances, consumer rights, everyday law, study abroad, visas and life as an NRI. General information, not legal advice."
+    crumbs={crumbs}
+    posts={slice.items}
+    page={slice.page}
+    totalPages={slice.totalPages}
+    pageHref={(n) => (n === 1 ? '/' : `/page/${n}/`)}
+    heading="Latest guides"
+  >
+    <Fragment slot="before">
+      <h2 id="topics" class="mt-8 scroll-mt-4 text-xl font-semibold">Topics</h2>
+      <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+        {taxonomy.map(({ category, count }) => (
+          <li>
+            <a href={withBase(categoryHref(category.slug))} class="flex h-full flex-col rounded-lg border bg-card p-4 transition-colors hover:bg-muted">
+              <span class="text-lg font-semibold">{category.title}</span>
+              <span class="mt-1 text-sm text-muted-foreground">{category.description}</span>
+              <span class="mt-auto pt-2 text-sm text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {pillars.length > 0 && (
+        <>
+          <h2 id="pillars" class="mt-8 scroll-mt-4 text-xl font-semibold">Start with a pillar guide</h2>
+          <ul class="mt-3 grid gap-2">
+            {pillars.map((post) => (
+              <li><a class="font-medium hover:underline" href={withBase(`/${post.slug}/`)}>{post.title}</a></li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Fragment>
+  </Listing>
+</HubLayout>

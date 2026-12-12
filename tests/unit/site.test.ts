@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { extractFaqs } from '@/lib/faq';
-import { slugify } from '@/lib/mdx';
 import { countWords, getAllPosts, paginate, parsePost, relatedPosts } from '@/lib/posts';
 import { rewriteInternalHref } from '@/lib/remark-links';
 import { allRoutes, resolveRoute } from '@/lib/routes';
@@ -114,11 +113,6 @@ describe('links and urls', () => {
     expect(resolveTool('documents', 'merge-pdf').href).toBe('https://oriz.in/pdf/merge/');
     expect(resolveTool('money', 'emi').href).toBe('https://oriz.in/money/emi/');
     expect(() => resolveTool('Bad App', 'x')).toThrow();
-  });
-
-  it('slugifies headings like GitHub', () => {
-    expect(slugify('Step 1: pick the right commission')).toBe('step-1-pick-the-right-commission');
-    expect(slugify('RERA or the consumer commission?')).toBe('rera-or-the-consumer-commission');
   });
 });
 

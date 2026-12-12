@@ -1,0 +1,68 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+@plugin "@tailwindcss/typography";
+
+:root {
+  --chart-1: oklch(0.55 0.16 255);
+  --chart-2: oklch(0.65 0.16 45);
+  --chart-3: oklch(0.6 0.13 160);
+  --chart-4: oklch(0.55 0.18 320);
+  --chart-5: oklch(0.7 0.13 95);
+}
+
+.dark {
+  --chart-1: oklch(0.72 0.14 255);
+  --chart-2: oklch(0.78 0.14 50);
+  --chart-3: oklch(0.75 0.12 160);
+  --chart-4: oklch(0.72 0.15 320);
+  --chart-5: oklch(0.82 0.12 95);
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* Glossary popover (native popover attribute, centred in the top layer by the browser). */
+.term-popover {
+  margin: auto;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+}
+
+.term-popover::backdrop {
+  background: rgb(0 0 0 / 0.15);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .term-popover:popover-open {
+    animation: term-in 120ms ease-out;
+  }
+}
+
+@keyframes term-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media print {
+  header[data-oriz-header],
+  footer,
+  #hub-side,
+  #hub-drawer-open {
+    display: none !important;
+  }
+}

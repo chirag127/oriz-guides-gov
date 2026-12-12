@@ -1,0 +1,23 @@
+---
+import { glossaryTerm } from '../lib/glossary';
+
+interface Props {
+  id: string;
+}
+// Glossary popover on the native HTML popover attribute: no JavaScript is shipped for it.
+// The remark plugin adds at most one Term per glossary entry per post, so the ids are unique.
+const { id } = Astro.props;
+const entry = glossaryTerm(id);
+const popoverId = entry ? `term-${entry.id}` : '';
+---
+
+{entry ? (
+  <>
+    <button type="button" popovertarget={popoverId} class="cursor-help rounded-sm underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><slot /></button>
+    <span id={popoverId} popover="auto" class="term-popover" data-pagefind-ignore="all">
+      <strong class="block text-base">{entry.term}</strong>
+      <span class="mt-1 block">{entry.definition}</span>
+      <span class="mt-3 block text-xs text-muted-foreground">Press Esc or tap outside to close.</span>
+    </span>
+  </>
+) : <slot />}

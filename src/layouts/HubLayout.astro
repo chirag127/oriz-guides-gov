@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import Base from '@chirag127/oriz-shell/BaseLayout.astro';
+import Footer from '@chirag127/oriz-shell/Footer.astro';
+import Header from '@chirag127/oriz-shell/Header.astro';
+import HubSidebar from '../components/HubSidebar.astro';
+import { activeTaxonomy } from '../lib/posts';
+import { PUBLIC_ENV, SITE, SITE_URL, withBase } from '../lib/site';
+import { categoryHref } from '../lib/taxonomy';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  toc?: { id: string; label: string; depth?: number }[];
+  category?: string;
+  sub?: string;
+}
+const { title, description, noindex = false, jsonLd = [], toc = [], category = '', sub = '' } = Astro.props;
+
+const topics = activeTaxonomy().map(({ category: c }) => ({
+  label: c.title,
+  href: withBase(categoryHref(c.slug)),
+}));
+const nav = [
+  { label: 'All guides', href: withBase('/') },
+  { label: 'All Oriz blogs', href: 'https://oriz.in/blog/' },
+];
+const more = [
+  { label: 'Free tools', href: 'https://oriz.in/tools/' },
+  { label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-blog-gov' },
+];
+---
+
+<Base title={title} description={description} siteName={SITE.name} siteUrl={SITE_URL} jsonLd={jsonLd} noindex={noindex}>
+  <link slot="head" rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+  <Header slot="header" name="Oriz Gov & Law" homeHref={withBase('/')} badge="GOV" section="Gov & Law" nav={nav} tools={topics} />
+  <div class="flex w-full flex-col px-4 py-6 sm:px-6 lg:flex-row lg:gap-8">
+    <HubSidebar toc={toc} category={category} sub={sub} />
+    <article class="min-w-0 flex-1">
+      <slot />
+    </article>
+  </div>
+  <Footer
+    slot="footer"
+    name="Oriz Gov & Law"
+    blurb="Sourced guides on Indian government services, the law and NRI life. General information, not legal advice."
+    sectionTitle="Gov & Law"
+    links={nav}
+    toolsTitle="Topics"
+    tools={topics}
+    more={more}
+    credit="General information only; check the official source before you act."
+  />
+  <Fragment slot="body-end">
+    {PUBLIC_ENV.cfBeaconToken && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: PUBLIC_ENV.cfBeaconToken })}></script>
+    )}
+  </Fragment>
+</Base>

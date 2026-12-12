@@ -4,7 +4,7 @@
 // Measurement rule (same as round18/public-sites.md and oriz-pdf/scripts/check-budget.ts):
 // - First-load JS = every <script src="*.js"> plus every <link rel="preload|modulepreload" href="*.js">
 //   on the page, plus the static ES imports they pull in, followed recursively and deduplicated per page.
-// - URLs under /blog/gov/_next/ (basePath, see next.config.mjs) map to files under out/_next/.
+// - URLs under /blog/gov/_astro/ (basePath, see astro.config.mjs) map to files under out/_astro/.
 // - <script nomodule> is skipped: modern browsers never load it.
 // - Inline <script> bodies count too, except JSON (application/ld+json, JSON data) and the Next.js RSC
 //   payload (self.__next_f.push(...)). round18 listed the RSC payload separately, so it is printed as info
@@ -19,7 +19,7 @@ import { gzipSync } from 'node:zlib';
 
 const BUDGET_BYTES = 300 * 1024;
 const BASE = '/blog/gov';
-const PREFIXES: readonly string[] = [`${BASE}/_next/`, '/_next/'];
+const PREFIXES: readonly string[] = [`${BASE}/_astro/`, '/_astro/'];
 const out = resolve(process.cwd(), process.argv[2] ?? 'out');
 
 if (!existsSync(out)) {
@@ -55,7 +55,7 @@ function toOutPath(url: string): string | null {
   if (!path.endsWith('.js')) return null;
   const prefix = PREFIXES.find((p) => path.startsWith(p));
   if (!prefix) return null;
-  // The Worker serves out/ under assets.base_path /blog/gov, so /blog/gov/_next/x.js is out/_next/x.js.
+  // The Worker serves out/ under assets.base_path /blog/gov, so /blog/gov/_astro/x.js is out/_astro/x.js.
   return join(out, path.startsWith(BASE) ? path.slice(BASE.length + 1) : path.slice(1));
 }
 

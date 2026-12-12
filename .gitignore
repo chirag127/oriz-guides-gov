@@ -1,5 +1,5 @@
 node_modules/
-.next/
+.astro/
 out/
 .wrangler/
 *.log
@@ -10,5 +10,4 @@ out/
 test-results/
 playwright-report/
 .playwright-cli/
-next-env.d.ts
 tsconfig.tsbuildinfo

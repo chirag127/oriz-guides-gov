@@ -2,15 +2,12 @@
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "files": {
     "includes": [
-      "app/**/*.ts",
-      "app/**/*.tsx",
-      "components/**/*.ts",
-      "components/**/*.tsx",
-      "lib/**/*.ts",
-      "lib/**/*.tsx",
+      "src/**/*.ts",
+      "src/**/*.tsx",
       "scripts/**/*.ts",
       "tests/**/*.ts",
-      "!components/ui"
+      "astro.config.mjs",
+      "vitest.config.ts"
     ]
   },
   "formatter": {
