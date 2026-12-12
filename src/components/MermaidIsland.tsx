@@ -1,5 +1,6 @@
 // Mermaid diagram: the static HTML shows the diagram source; mermaid loads only when the diagram scrolls
 // near the viewport and replaces it with an SVG (securityLevel "strict").
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
 import { useEffect, useId, useRef, useState } from 'react';
 
 interface MermaidProps {
@@ -45,23 +46,27 @@ export function Mermaid({ chart }: MermaidProps) {
   }, [chart, id]);
 
   return (
-    <div ref={ref} className="not-prose my-8 overflow-x-auto rounded-lg border bg-card p-4">
-      {svg ? (
-        <div
-          className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: mermaid output with securityLevel strict, from our own build-time content
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-      ) : (
-        <>
-          <p className="mb-2 text-xs text-muted-foreground">
-            {error ? `The diagram could not render (${error}). Its text form:` : 'Diagram (loading):'}
-          </p>
-          <pre className="overflow-x-auto text-xs leading-relaxed">
-            <code>{chart}</code>
-          </pre>
-        </>
-      )}
-    </div>
+    <Card size="sm" className="not-prose my-8">
+      <CardContent>
+        <div ref={ref} className="overflow-x-auto">
+          {svg ? (
+            <div
+              className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
+              // biome-ignore lint/security/noDangerouslySetInnerHtml: mermaid output with securityLevel strict, from our own build-time content
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+          ) : (
+            <>
+              <p className="mb-2 text-xs text-muted-foreground">
+                {error ? `The diagram could not render (${error}). Its text form:` : 'Diagram (loading):'}
+              </p>
+              <pre className="overflow-x-auto text-xs leading-relaxed">
+                <code>{chart}</code>
+              </pre>
+            </>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

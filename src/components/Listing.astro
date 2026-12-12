@@ -1,4 +1,5 @@
 ---
+import { Button } from '@chirag127/oriz-shell/ui/button';
 import Breadcrumbs from '@chirag127/oriz-shell/Breadcrumbs.astro';
 import type { Crumb } from '../lib/jsonld';
 import type { Post } from '../lib/posts';
@@ -18,8 +19,7 @@ interface Props {
 }
 const { title, description, crumbs, posts, page, totalPages, pageHref, heading = 'Guides' } = Astro.props;
 const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
-const linkClass =
-  'inline-flex h-10 min-w-10 items-center justify-center rounded-md border px-3 text-base transition-colors hover:bg-muted';
+const linkClass = 'min-w-10 text-base';
 ---
 
 <Breadcrumbs items={crumbs} />
@@ -34,14 +34,14 @@ const linkClass =
 </ul>
 {totalPages > 1 && (
   <nav aria-label="Pagination" class="mt-8 flex flex-wrap items-center gap-2">
-    {page > 1 && <a class={linkClass} href={withBase(pageHref(page - 1))} rel="prev">Previous</a>}
+    {page > 1 && <Button asChild variant="outline" size="lg" className={linkClass}><a href={withBase(pageHref(page - 1))} rel="prev">Previous</a></Button>}
     {pages.map((n) =>
       n === page ? (
-        <span aria-current="page" class={`${linkClass} bg-primary text-primary-foreground`}>{n}</span>
+        <Button asChild size="lg" className={linkClass}><span aria-current="page">{n}</span></Button>
       ) : (
-        <a class={linkClass} href={withBase(pageHref(n))}>{n}</a>
+        <Button asChild variant="outline" size="lg" className={linkClass}><a href={withBase(pageHref(n))}>{n}</a></Button>
       ),
     )}
-    {page < totalPages && <a class={linkClass} href={withBase(pageHref(page + 1))} rel="next">Next</a>}
+    {page < totalPages && <Button asChild variant="outline" size="lg" className={linkClass}><a href={withBase(pageHref(page + 1))} rel="next">Next</a></Button>}
   </nav>
 )}

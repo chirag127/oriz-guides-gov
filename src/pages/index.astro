@@ -1,4 +1,5 @@
 ---
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
 import Listing from '../components/Listing.astro';
 import HubLayout from '../layouts/HubLayout.astro';
 import { activeTaxonomy, getAllPosts, paginate } from '../lib/posts';
@@ -43,10 +44,14 @@ const toc = [
       <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
         {taxonomy.map(({ category, count }) => (
           <li>
-            <a href={withBase(categoryHref(category.slug))} class="flex h-full flex-col rounded-lg border bg-card p-4 transition-colors hover:bg-muted">
-              <span class="text-lg font-semibold">{category.title}</span>
-              <span class="mt-1 text-sm text-muted-foreground">{category.description}</span>
-              <span class="mt-auto pt-2 text-sm text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</span>
+            <a href={withBase(categoryHref(category.slug))} class="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Card size="sm" className="h-full gap-0 transition-colors hover:bg-muted">
+                <CardContent className="h-full gap-0">
+                  <span class="text-lg font-semibold">{category.title}</span>
+                  <span class="mt-1 text-sm text-muted-foreground">{category.description}</span>
+                  <span class="mt-auto pt-2 text-sm text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</span>
+                </CardContent>
+              </Card>
             </a>
           </li>
         ))}

@@ -1,5 +1,6 @@
 // Lazy chart: the static HTML has the title, a data table and the source. recharts loads only when the
 // chart scrolls near the viewport, so it never counts toward the first-load JS budget.
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
 import { useEffect, useId, useRef, useState } from 'react';
 
 type Recharts = typeof import('recharts');
@@ -148,59 +149,60 @@ export function Chart({ type = 'bar', title, xKey, series, data, source }: Chart
   };
 
   return (
-    <figure
-      className="not-prose my-8 rounded-lg border bg-card p-4 text-card-foreground"
-      aria-labelledby={titleId}
-    >
-      <figcaption id={titleId} className="text-sm font-semibold">
-        {title}
-      </figcaption>
-      <div
-        ref={ref}
-        className="mt-3 min-h-[300px]"
-        role="img"
-        aria-label={`Chart: ${title}. The data table follows.`}
-      >
-        {renderChart()}
-        {!lib && !failed ? (
-          <p className="pt-24 text-center text-sm text-muted-foreground">Loading chart…</p>
-        ) : null}
-        {failed ? (
-          <p className="pt-24 text-center text-sm text-muted-foreground">
-            The chart could not load. The numbers are in the table below.
-          </p>
-        ) : null}
-      </div>
-      <details className="mt-3 text-sm">
-        <summary className="cursor-pointer font-medium">Data table</summary>
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr>
-                <th className="border-b p-2">{xKey}</th>
-                {series.map((item) => (
-                  <th key={item.key} className="border-b p-2">
-                    {item.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((row) => (
-                <tr key={String(row[xKey])}>
-                  <td className="border-b p-2">{format(row[xKey])}</td>
-                  {series.map((item) => (
-                    <td key={item.key} className="border-b p-2 tabular-nums">
-                      {format(row[item.key])}
-                    </td>
+    <Card size="sm" className="not-prose my-8">
+      <CardContent>
+        <figure aria-labelledby={titleId}>
+          <figcaption id={titleId} className="text-sm font-semibold">
+            {title}
+          </figcaption>
+          <div
+            ref={ref}
+            className="mt-3 min-h-[300px]"
+            role="img"
+            aria-label={`Chart: ${title}. The data table follows.`}
+          >
+            {renderChart()}
+            {!lib && !failed ? (
+              <p className="pt-24 text-center text-sm text-muted-foreground">Loading chart…</p>
+            ) : null}
+            {failed ? (
+              <p className="pt-24 text-center text-sm text-muted-foreground">
+                The chart could not load. The numbers are in the table below.
+              </p>
+            ) : null}
+          </div>
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer font-medium">Data table</summary>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr>
+                    <th className="border-b p-2">{xKey}</th>
+                    {series.map((item) => (
+                      <th key={item.key} className="border-b p-2">
+                        {item.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.map((row) => (
+                    <tr key={String(row[xKey])}>
+                      <td className="border-b p-2">{format(row[xKey])}</td>
+                      {series.map((item) => (
+                        <td key={item.key} className="border-b p-2 tabular-nums">
+                          {format(row[item.key])}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      {source ? <p className="mt-2 text-xs text-muted-foreground">Source: {source}</p> : null}
-    </figure>
+                </tbody>
+              </table>
+            </div>
+          </details>
+          {source ? <p className="mt-2 text-xs text-muted-foreground">Source: {source}</p> : null}
+        </figure>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,4 +1,5 @@
 ---
+import { Button } from '@chirag127/oriz-shell/ui/button';
 import { glossaryTerm } from '../lib/glossary';
 
 interface Props {
@@ -13,7 +14,9 @@ const popoverId = entry ? `term-${entry.id}` : '';
 
 {entry ? (
   <>
-    <button type="button" popovertarget={popoverId} class="cursor-help rounded-sm underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><slot /></button>
+    <Button type="button" variant="ghost" popoverTarget={popoverId} className="inline h-auto cursor-help rounded-sm p-0 align-baseline font-[inherit] text-[length:inherit] whitespace-normal underline decoration-dotted underline-offset-4 hover:bg-transparent hover:decoration-solid">
+      <slot />
+    </Button>
     <span id={popoverId} popover="auto" class="term-popover" data-pagefind-ignore="all">
       <strong class="block text-base">{entry.term}</strong>
       <span class="mt-1 block">{entry.definition}</span>

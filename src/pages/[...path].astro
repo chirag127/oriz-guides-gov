@@ -1,4 +1,5 @@
 ---
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
 import { getEntry } from 'astro:content';
 import Listing from '../components/Listing.astro';
 import PostView from '../components/PostView.astro';
@@ -132,9 +133,9 @@ if (route.kind === 'post') {
         <ul slot="before" class="mt-6 flex flex-wrap gap-2" aria-label="Subtopics">
           {subs.map(({ sub: s, count }) => (
             <li>
-              <a href={withBase(subcategoryHref(category, s.slug))} class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-base transition-colors hover:bg-muted">
-                {s.title} <span class="text-muted-foreground">({count})</span>
-              </a>
+              <Badge asChild variant="outline" className="h-auto px-3 py-1 text-base">
+                <a href={withBase(subcategoryHref(category, s.slug))}>{s.title} <span class="text-muted-foreground">({count})</span></a>
+              </Badge>
             </li>
           ))}
         </ul>
