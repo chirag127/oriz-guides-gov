@@ -4,6 +4,7 @@ import { getEntry } from 'astro:content';
 import Listing from '../components/Listing.astro';
 import PostView from '../components/PostView.astro';
 import HubLayout from '../layouts/HubLayout.astro';
+import { extractChecklist } from '../lib/checklist';
 import { extractFaqs } from '../lib/faq';
 import { articleLd, breadcrumbLd, faqLd } from '../lib/jsonld';
 import {
@@ -13,6 +14,7 @@ import {
   paginate,
   postsInCategory,
   postsInSubcategory,
+  relatedPosts,
   subcategoryTitle,
 } from '../lib/posts';
 import { allRoutes, resolveRoute } from '../lib/routes';
@@ -44,6 +46,10 @@ let listTitle = '';
 let listDescription = '';
 let subs: { sub: { slug: string; title: string }; count: number }[] = [];
 let postEntry: Awaited<ReturnType<typeof getEntry>> | undefined;
+let summary: string | undefined;
+let checklist: string[] = [];
+let sources: string[] = [];
+let related: { title: string; href: string; description?: string }[] = [];
 
 if (route.kind === 'post') {
   const { post } = route;
@@ -63,10 +69,18 @@ if (route.kind === 'post') {
   const { render } = await import('astro:content');
   const { headings } = await render(postEntry);
   toc = [
-    { id: 'tldr', label: 'In short' },
+    { id: 'guide-summary-title', label: 'In short' },
     ...headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ id: h.slug, label: h.text, depth: h.depth })),
-    { id: 'sources', label: 'Sources' },
+    { id: 'guide-sources-title', label: 'Sources' },
   ];
+  summary = post.tldr;
+  checklist = extractChecklist(post.body);
+  sources = post.sources;
+  related = relatedPosts(post).map((item) => ({
+    title: item.title,
+    href: withBase(postHref(item.slug)),
+    description: item.description,
+  }));
   const faqs = extractFaqs(post.body);
   jsonLd = [articleLd(post), breadcrumbLd(crumbs)];
   if (faqs.length > 0) jsonLd.push(faqLd(faqs));
@@ -115,7 +129,7 @@ if (route.kind === 'post') {
 }
 ---
 
-<HubLayout title={title} description={description} jsonLd={jsonLd} toc={toc} category={category} sub={sub} noindex={route.kind !== 'post' && 'page' in route && route.page > 1}>
+<HubLayout title={title} description={description} jsonLd={jsonLd} toc={toc} category={category} sub={sub} summary={summary} checklist={checklist} sources={sources} related={related} noindex={route.kind !== 'post' && 'page' in route && route.page > 1}>
   {route.kind === 'post' && postEntry ? (
     <PostView post={route.post} entry={postEntry} crumbs={crumbs} />
   ) : list ? (

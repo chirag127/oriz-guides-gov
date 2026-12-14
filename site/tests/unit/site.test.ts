@@ -125,3 +125,12 @@ describe('faq', () => {
     expect(faqs[0]?.question).toBe('RERA or the consumer commission?');
   });
 });
+
+describe('checklist', () => {
+  it('takes list items only from a checklist section', async () => {
+    const { extractChecklist } = await import('@/lib/checklist');
+    const body = '## Document checklist\n\nIntro.\n\n1. **Passport** valid 6 months.\n2. Photo.\n\n## Other\n\n- Not this.';
+    expect(extractChecklist(body)).toEqual(['Passport valid 6 months.', 'Photo.']);
+    expect(extractChecklist('## Plain\n\n- Item one here.')).toEqual([]);
+  });
+});
