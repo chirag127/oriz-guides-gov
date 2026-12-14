@@ -17,7 +17,8 @@ const APP_TITLES: Record<string, string> = {
 
 // Known exceptions to the /<app>/<tool>/ pattern.
 const EXPLICIT: Record<string, string> = {
-  'documents:merge-pdf': '/pdf/merge/',
+  'documents:merge-pdf': '/tools/files/pdf/merge/',
+  'dev-tools:url-parser': '/tools/dev/url-encode/',
   'documents:compress-pdf': '/pdf/compress/',
   'documents:split-pdf': '/pdf/split/',
   'documents:images-to-pdf': '/pdf/images-to-pdf/',

@@ -110,7 +110,7 @@ describe('links and urls', () => {
   });
 
   it('maps tool links and rejects bad input', () => {
-    expect(resolveTool('documents', 'merge-pdf').href).toBe('https://oriz.in/pdf/merge/');
+    expect(resolveTool('documents', 'merge-pdf').href).toBe('https://oriz.in/tools/files/pdf/merge/');
     expect(resolveTool('money', 'emi').href).toBe('https://oriz.in/money/emi/');
     expect(() => resolveTool('Bad App', 'x')).toThrow();
   });
