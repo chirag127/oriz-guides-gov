@@ -8,14 +8,14 @@ The Government, law and NRI life hub, served at `oriz.in/blog/gov/`. Read `okf/i
   umbrella `chirag127/oriz-guides` (`guides/` in the top umbrella `chirag127/oriz-root`).
 - Shared blog assets (`/blog/` index, `/blog/rss.xml`, redirects, cross-hub checks, taxonomy, new-hub
   template) live in `oriz-guides`, not here. Commit and push here first, then bump the pointer there.
-- This repo has no relative paths outside itself. The kit comes from `vendor/` tarballs, not `../oriz-kit`.
+- This repo has no relative paths outside itself. The kit comes from `vendor/` tarballs, not `../../../../../../oriz-misc/subs/oriz-kit`.
 
 ## Stack
 
 - Astro 7 (static output, `trailingSlash: always`, `base: /blog/gov`, `outDir: out`). Built with npm (`--legacy-peer-deps`); pnpm skips optional binaries on Windows.
 - The build is `astro build` then the file-count check. Pagefind is not wired up in the Astro port; search is the shell command palette.
 - Posts are an Astro content collection (`src/content.config.ts`, glob loader, id = frontmatter slug). Remark plugins in `astro.config.mjs`: mermaid fences, internal links, glossary. No MDX runtime ships to the browser.
-- Look copied from oriz-finance: `@chirag127/oriz-shell` Header, Footer and Breadcrumbs, `@chirag127/oriz-design` tokens, 18px text, full width, left sidebar (topics and on-page contents), auto-fit rounded card grid. Linked with `file:../oriz-kit/packages/*`.
+- Look copied from oriz-finance: `@chirag127/oriz-shell` Header, Footer and Breadcrumbs, `@chirag127/oriz-design` tokens, 18px text, full width, left sidebar (topics and on-page contents), auto-fit rounded card grid. Linked with `file:../../../../../../oriz-misc/subs/oriz-kit/packages/*`.
 - JSON-LD from `src/lib/jsonld.ts`. Env switches are `PUBLIC_*` (see `src/lib/site.ts`).
 - Hosted as an assets-only Cloudflare Worker (`wrangler.jsonc`, `assets.base_path` `/blog/gov`). No main script.
 
