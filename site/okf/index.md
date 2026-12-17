@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Oriz gov blog hub knowledge
 description: Content layout, frontmatter contract, migration record and editorial decisions for the Government, law and NRI life hub (oriz.in/blog/gov/).
-license: "MIT"
+license: "AGPL-3.0-or-later"
 ---
 
 # Oriz gov blog hub knowledge

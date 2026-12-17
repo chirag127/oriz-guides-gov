@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Oriz blog hub for government, law and NRI life (oriz.in/blog/gov/): IDs, schemes, RTI, consumer rights, everyday law, study abroad, visas and NRI life.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
     "node": ">=22.14.0"
